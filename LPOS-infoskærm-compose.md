@@ -41,7 +41,6 @@ docker compose exec -T mqtt mosquitto_passwd /mosquitto/passwords BRUGERNAVN
 ```
 
 ### Slet en bruger fra Mosquitto
-Slet en bruger:
 ```bash
 docker compose exec -T mqtt mosquitto_passwd -D /mosquitto/passwords BRUGERNAVN
 ```
