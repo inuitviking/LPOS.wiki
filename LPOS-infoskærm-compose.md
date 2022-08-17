@@ -25,11 +25,23 @@ Det er forventet at ovenstående vil være rigeligt til de næste 10 år; når d
 
 ## Administrator guide
 Det skal siges at nedenstående guides kan ændres for at gøre det lettere for administratorerne.
-### Lav en ny bruger til Mosquitto
-Dette skal bruges når der skal programmeres nye enheder, eller tilføjes flere klienter.
+### Forbind til infoskærmen
+Alle kommandoerne du kommer til at bruge skal gøres på selve infoskærmen, og derfor er det nødvendigt at logge ind.
+Dette gøres vha. SSH:
 ```bash
 ssh lpos@infoskaerm -p 33554                                                    # Log ind på infoskærmen
 cd ~/LPOS-infosk-rm-compose                                                     # Gå ind i projektfolderen
-docker compose exec -T mqtt mosquitto_passwd /mosquitto/passwords BRUGERNAVN    # Lav en ny bruger med defineret brugernavn
+```
+### Lav en ny bruger til Mosquitto
+Dette skal bruges når der skal programmeres nye enheder, eller tilføjes flere klienter.
+
+Lav en ny bruger med defineret brugernavn
+```bash
+docker compose exec -T mqtt mosquitto_passwd /mosquitto/passwords BRUGERNAVN
 ```
 
+### Slet en bruger fra Mosquitto
+Slet en bruger:
+```bash
+docker compose exec -T mqtt mosquitto_passwd -D /mosquitto/passwords BRUGERNAVN
+```
