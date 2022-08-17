@@ -24,8 +24,8 @@ Med ovenstående muligheder, kan vi sørge for at vores overvågningsenheder try
 Det er forventet at ovenstående vil være rigeligt til de næste 10 år; når de 10 år er gået, kan vi udskifte hardware til noget nyere, og inden da, skal softwaren være opdateret, så den kan holde sikkerheden de næste 10 år.
 
 Der kan læses mere om de to ting / funktioner vi gør brug af på selve mosquitto:
-- [mosquitto_passwd](https://mosquitto.org/man/mosquitto_passwd-1.html)
-- [`mosquitto-tls](https://mosquitto.org/man/mosquitto-tls-7.html)
+- [`mosquitto_passwd`](https://mosquitto.org/man/mosquitto_passwd-1.html)
+- [`mosquitto-tls`](https://mosquitto.org/man/mosquitto-tls-7.html)
 
 ## Administrator guide
 Det skal siges at nedenstående guides kan ændres for at gøre det lettere for administratorerne.
