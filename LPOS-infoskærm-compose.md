@@ -48,3 +48,14 @@ docker compose exec -T mqtt mosquitto_passwd /mosquitto/passwords BRUGERNAVN
 ```bash
 docker compose exec -T mqtt mosquitto_passwd -D /mosquitto/passwords BRUGERNAVN
 ```
+
+### Genstart Mosquitto
+En generel restart. Hvis der er lavet ændringer i `docker-compose.yml` tager denne kommando ikke de nye ændringer med.
+```
+docker compose restart
+
+Sluk og tænd; tager nye ændringer med.
+```
+docker compose down && docker compose up -d
+```
+
