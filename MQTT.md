@@ -34,7 +34,7 @@ Det skal siges at nedenstående guides kan ændres for at gøre det lettere for 
 Alle kommandoerne du kommer til at bruge skal gøres på selve infoskærmen, og derfor er det nødvendigt at logge ind.
 Dette gøres vha. SSH:
 ```bash
-ssh lpos@infoskaerm -p 33554   # Log ind på infoskærmen
+ssh BRUGERNAVN@infoskaerm -p 33554   # Log ind på infoskærmen
 cd ~/LPOS-infosk-rm-compose    # Gå ind i projektfolderen
 ```
 ### Lav en ny bruger til Mosquitto
