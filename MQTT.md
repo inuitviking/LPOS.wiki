@@ -28,7 +28,7 @@ Der kan læses mere om de to ting / funktioner vi gør brug af på selve mosquit
 - [`mosquitto-tls`](https://mosquitto.org/man/mosquitto-tls-7.html)
 
 ## Administrator guide
-Det skal siges at nedenstående guides kan ændres for at gøre det lettere for administratorerne.
+Hvis der var tid, kunne et generelt script laves for at gøre nedenstående mere enkelt, men det ville køre nedenstående kommandoer.
 
 ### Forbind til infoskærmen
 Alle kommandoerne du kommer til at bruge skal gøres på selve infoskærmen, og derfor er det nødvendigt at logge ind.
