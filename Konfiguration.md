@@ -495,11 +495,14 @@ Indhold:
   - Adgangskoden til SSID.
 
 ### Hardware konfiguration
+Sketchen og schematics er lavet i [Fritzing](https://fritzing.org/).
 #### Sketch
-Sketchen er lavet i Fritzing.
-![Fritzing sketch over the arduino setup](https://raw.githubusercontent.com/inuitviking/LPOS-enhed/dev/Arduino%20sketches/LPOS-enhed.png)
+![Fritzing sketch over arduino setuppet](https://raw.githubusercontent.com/inuitviking/LPOS-enhed/dev/Arduino%20sketches/LPOS-enhed.png)
 
-#### Sketch beskrivelse
+#### Schematic
+![Fritzing schematic over arduino setuppet](https://raw.githubusercontent.com/inuitviking/LPOS-enhed/dev/Arduino%20sketches/LPOS-enhed_schematic.png)
+
+#### Opsætningsbeskrivelse
 SEN0203 er opsat som beskrevet i [DFRobot's dokumentation](https://wiki.dfrobot.com/Heart_Rate_Sensor_SKU__SEN0203) for analog opsætning. Ignorér koden, da deres library ikke bliver brugt.
 
 SEN0203 har følgende pins:
@@ -512,5 +515,20 @@ SEN0203 har følgende pins:
 
 Derudover har den også en lille slider, hvor man kan skifte om man vil have analog eller digital output. Slideren skal vende mod "A", for analog output.
 
-Switchen er opsat som vist [her](https://roboticsbackend.com/arduino-push-button-tutorial/).
 Derudover har vi også en switch (eller pushbutton). Kun to af benene skal bruges, som vist i sketchen. Det ene skal forbindes til pin 7, som er en digital pin. Den anden skal forbindes til jord.
+
+En ryd lysdiode har følgende pins:
+- GND
+  - Forbindes til jord
+- SIG
+  - Forbindes til pin 6 med en 220Ω resistor
+
+Den røde status lysdiode er også indstalleret. Det korte ben forbindes til jord. Det lange ben forbindes til pin 6 med en 220Ω resistor imellem pin og lysdiode.
+
+En buzzer har følgende pins:
+- GND
+  - Forbindes til jord
+- SIG
+  - Forbindes til pin 1 med en 220Ω resistor
+
+Buzzer er også indstalleret for lydstatus. Det ene ben forbindes til jord. Det andet ben forbindes til pin 1 med en 220Ω resistor imellem pin og buzzer.
