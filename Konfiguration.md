@@ -303,7 +303,7 @@ $db		= 'infoscreen';
 ##### Potentiel fremtidig udvidelse
 Environment variable kan nemt tilføjes, ved at lave dem først (ved at tilføje dem til docker-compose.yml filen direkte eller referere til en `.env` fil), og derefter bruge dem i scriptet. Herunder et eksempel:
 ```php
-$server		= getenv("MQTT_SERVER");
+$server	= getenv("MQTT_SERVER");
 ```
 
 ## Comet
