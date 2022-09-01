@@ -366,9 +366,9 @@ Konfiguration sker inde i selve scriptet. Hvis scriptet skal bruges fremover, sk
 Konfigurationen sker på følgende variabler (udtræk fra koden):
 ```php
 $dbserver	= '10.135.16.54';
-$dbuser		= 'Ahmoo';
-$dbpass		= '?&1Q%R>y[lHp,W6KABZy?%l)v#_^';
-$db			= 'infoscreen';
+$dbuser	= 'Ahmoo';
+$dbpass	= '?&1Q%R>y[lHp,W6KABZy?%l)v#_^';
+$db		= 'infoscreen';
 
 $app = new Comet\Comet([
 	'host' => '0.0.0.0',
