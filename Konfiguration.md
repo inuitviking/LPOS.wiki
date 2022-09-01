@@ -289,14 +289,14 @@ Konfiguration sker inde i selve scriptet. Hvis scriptet skal bruges fremover, sk
 
 Konfigurationen sker på følgende variabler (udtræk fra koden):
 ```php
-$server		= '10.135.16.54';
+$server	= '10.135.16.54';
 $port		= 8883;
 $clientId	= 'infoscreen';
 $clientPass	= '5k1nnyL4773';
 
 $dbserver	= $server;
-$dbuser		= 'Ahmoo';
-$dbpass		= '?&1Q%R>y[lHp,W6KABZy?%l)v#_^';
+$dbuser	= 'Ahmoo';
+$dbpass	= '?&1Q%R>y[lHp,W6KABZy?%l)v#_^';
 $db		= 'infoscreen';
 ```
 
