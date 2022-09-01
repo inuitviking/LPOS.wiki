@@ -497,7 +497,7 @@ Indhold:
 ### Hardware konfiguration
 #### Sketch
 Sketchen er lavet i Fritzing.
-![Fritzing sketch over the arduino setup](https://github.com/inuitviking/LPOS/raw/dev/LPOS-enhed.png)
+![Fritzing sketch over the arduino setup](https://raw.githubusercontent.com/inuitviking/LPOS-enhed/dev/Arduino%20sketches/LPOS-enhed.png)
 
 #### Sketch beskrivelse
 SEN0203 er opsat som beskrevet i [DFRobot's dokumentation](https://wiki.dfrobot.com/Heart_Rate_Sensor_SKU__SEN0203) for analog opsætning. Ignorér koden, da deres library ikke bliver brugt.
