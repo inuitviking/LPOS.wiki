@@ -392,4 +392,29 @@ Lige pt. er der kun én API path.
 Denne path returnerer al data fra `bpm` tabellen i databasen i JSON format.
 
 ## Infoskærm
+Koden til infoskærmen ses under [www/html](https://github.com/inuitviking/LPOS-infoscreen/tree/dev/www/html).
+
+Der er to filer der bliver brugt:
+- index.html
+- bpm.handler.php
+
+Se [HTTPD](#httpd) hvordan de bliver behandler på webserver niveau.
+
+### Konfiguration
+Konfiguration sker i [bpm.handler.php](https://github.com/inuitviking/LPOS-infoscreen/blob/dev/www/html/bpm.handler.php); det er følgende variabler der skal konfigureres (udtræk fra koden):
+```php
+$dbserver	= '10.135.16.54';
+$dbuser	= 'Ahmoo';
+$dbpass	= '?&1Q%R>y[lHp,W6KABZy?%l)v#_^';
+$db		= 'infoscreen';
+```
+
+#### Potentielle udvidelser
+- Brug af environment variables
+- Visning af EKG graf
+- Lydalarmer
+- Animationer og ikoner
+- Alarm- og notifikationshåndtering
+- Controllers og routing
+
 ## LPOS-enhed
