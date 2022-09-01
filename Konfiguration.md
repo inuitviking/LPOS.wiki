@@ -227,6 +227,84 @@ Derudover er der også en Virtual Host fil som hedder infoscreen.conf. Denne er 
 ```
 
 ## MQTT klient
+- Dockerfilen samt kode kan findes [her](https://github.com/inuitviking/docker-images/tree/dev/lpos-mqtt-client).
+
+### Dockerfile
+Dockerfilen kan ses [her](https://github.com/inuitviking/docker-images/blob/dev/lpos-mqtt-client/Dockerfile). Denne dockerfil tager brug af rockyphpcli imaget; dets dockerfil kan findes [her](https://github.com/inuitviking/docker-images/blob/dev/rockyphpcli/Dockerfile).
+
+Nedenfor er dockerfilen der bliver brugt. Se ovenstående links for opdateret version.
+```dockerfile
+FROM inuitviking/rockyphpcli:8.1-aarch64
+COPY . /usr/src/mqtt-client
+WORKDIR /usr/src/mqtt-client
+RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"; \
+    php -r "if (hash_file('sha384', 'composer-setup.php') === '55ce33d7678c5a611085589f1f3ddf8b3c52d662cd01d4ba75c0ee0459970c2200a51f492d557530c71c15d8dba01eae') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); } echo PHP_EOL;"; \
+    php composer-setup.php; \
+    php -r "unlink('composer-setup.php');"
+RUN php composer.phar require php-mqtt/client
+CMD [ "php", "./mqtt-client.php" ]
+```
+
+### mqtt-client.php
+[mqtt-client.php](https://github.com/inuitviking/docker-images/blob/dev/lpos-mqtt-client/mqtt-client.php) filen er koden bag servicen, som taler med MQTT brokeren, og bliver kørt i forgrunden. Filen køres i forgrunden, men man kan også køre den i baggrunden vha. BASH's `&` karakter; se [manual pages](https://linux.die.net/man/1/bash) for BASH under setionen "Lists".
+
+Det scriptet gør, er at lytte til MQTT brokeren og er subscribet til `hospital/#`, hvilket betyder den er subscribet til alt under `hospital` rekursivt; se [HiveMQs forklaring på wildcards](https://www.hivemq.com/blog/mqtt-essentials-part-5-mqtt-topics-best-practices/#mqtt-wildcards). Hver gang den får en besked, sætter den det i MariaDB, enten vha at `CREATE` eller `UPDATE`.
+
+#### Brugsguide
+##### Docker compose
+Docker sørger for det hele; se dockerfilen. For at køre det i docker, kan der bruges docker compose. Se hvordan det er blevet brugt i projektet [her](https://github.com/inuitviking/LPOS-infoscreen/blob/60e874ed3016f3e10565c9f12ddd02e2363fac99/docker-compose.yml#L47). Du kan også se dens docker-compose konfiguration herunder:
+```yaml
+  mqtt-client:
+    image: inuitviking/lpos-mqtt-client:0.2.0-aarch64
+    hostname: mqtt-client
+    restart: always
+    expose: [3306]
+    depends_on:
+      mariadb:
+        condition: service_started
+      mqtt:
+        condition: service_started
+    volumes:
+      - ./.docker/mosquitto/certs/ca-root-cert.crt:/usr/src/mqtt-client/certs/ca-root-cert.crt
+    network_mode: bridge
+```
+
+##### Manuelt
+Der forventes at i hvert fald PHP8.0 er installeret.
+Scriptet kan ikke køre for sig selv, da det har [php-mqtt/client](https://github.com/php-mqtt/client) som dependency. Denne dependency kan installeres med [composer](https://getcomposer.org/download/):
+```bash
+composer require php-mqtt/client
+```
+
+Derefter kan du eksekvere scriptet:
+```bash
+# Kør i forgrunden:
+php mqtt-client.php
+# Kør i baggrunden
+php mqtt-client.php &
+```
+
+#### Konfiguration
+Konfiguration sker inde i selve scriptet. Hvis scriptet skal bruges fremover, skal der ske nogle ændringer, så som potentielt udvidelse af funktionalitet og hvad der bliver skrevet i databasen, samt konfiguration vha. environment variables.
+
+Konfigurationen sker på følgende variabler (udtræk fra koden):
+```php
+$server		= '10.135.16.54';
+$port		= 8883;
+$clientId	= 'infoscreen';
+$clientPass	= '5k1nnyL4773';
+
+$dbserver	= $server;
+$dbuser		= 'Ahmoo';
+$dbpass		= '?&1Q%R>y[lHp,W6KABZy?%l)v#_^';
+$db		= 'infoscreen';
+```
+
+##### Potentiel fremtidig udvidelse
+Environment variable kan nemt tilføjes, ved at lave dem først (ved at tilføje dem til docker-compose.yml filen direkte eller referere til en `.env` fil), og derefter bruge dem i scriptet. Herunder et eksempel:
+```php
+$server		= getenv("MQTT_SERVER");
+```
 
 ## Comet
 ## Infoskærm
