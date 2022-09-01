@@ -376,5 +376,20 @@ $app = new Comet\Comet([
 ]);
 ```
 
+##### Potentielle fremtidige udvidelser
+Potentielle idéer for udvidelse:
+- Apps til f.eks. WearOS og Android
+- Udvidelse af API paths
+- Brug af environment variables
+
+#### API
+Lige pt. er der kun én API path.
+
+**/bpm**
+- Type: GET
+- Return: JSON
+
+Denne path returnerer al data fra `bpm` tabellen i databasen i JSON format.
+
 ## Infoskærm
 ## LPOS-enhed
