@@ -400,6 +400,8 @@ Der er to filer der bliver brugt:
 
 Se [HTTPD](#httpd) hvordan de bliver behandler på webserver niveau.
 
+Denne kode er den der fremviser patienthelbred på infoskærmen for hver overvågningsenhed.
+
 ### Konfiguration
 Konfiguration sker i [bpm.handler.php](https://github.com/inuitviking/LPOS-infoscreen/blob/dev/www/html/bpm.handler.php); det er følgende variabler der skal konfigureres (udtræk fra koden):
 ```php
@@ -418,3 +420,76 @@ $db		= 'infoscreen';
 - Controllers og routing
 
 ## LPOS-enhed
+Koden til LPOS-enheden kan ses [her](https://github.com/inuitviking/LPOS-enhed).
+
+LPOS-enheden bliver også kaldt for "overvågningsenhed", "patientovervågningsenhed" eller bare "enhed"; herunder bruger vi "enhed".
+
+Enheden er den fysiske enhed der overvåger puls på indlagte patienter. Enheden består af følgende hardware:
+- [Arduino MKR WiFi 1010](https://store.arduino.cc/products/arduino-mkr-wifi-1010)
+- [DFRobot SEN0203](https://www.dfrobot.com/product-1540.html)
+- Simpel Switch (f.eks. [denne](https://let-elektronik.dk/shop/1700-tryk--omskiftere--encoder/97-11/))
+
+### Software konfiguration
+Eksempel konfiguration af softwaren på kan ses [her](https://github.com/inuitviking/LPOS-enhed/tree/dev/include/Secrets).
+
+#### certificates.h
+Dette er en autogenereret fil.
+For at generere en ny fil skal du gøre følgende:
+1. Vha. PlatformIO, have installeret alle dependencies. I CLion kan det gøres her: `Tools` → `PlatfromIO` → `Re-Init`
+2. Gå til følgende sti: `.pio/libdeps/SSLClient/tools/pycert_bearssl`
+3. Placér CA certifikatet i folderen (eksempel filnavn: `ca.crt`)
+4. Kør følgende kommando: `python3 pycert_bearssl.py ca.crt`
+
+Hvis kommandoen fejler, kan du skifte indholdet af python scriptet ud med det der står i [denne gist](https://gist.github.com/inuitviking/a8e0c4e83455966544d7ac796f2e3972) og prøve igen.
+
+Outputtet skal være en fil der hedder `certificates.h`.
+
+Flyt `certificates.h` ind i `include/Secrets/`.
+
+#### mqtt.h
+Indhold:
+```c
+/**
+ * The hostname or IP of the MQTT broker.
+ */
+#define MQTT_HOST "10.135.16.54"
+/**
+ * The port the MQTT broker listens to.
+ */
+#define MQTT_PORT 8883
+/**
+ * The MQTT user / account to use for login at the MQTT broker.
+ */
+#define MQTT_ACCT "arduino"
+/**
+ * The password for the MQTT user / account.
+ */
+#define MQTT_PASS "5k1nnyL4773"
+```
+
+- `MQTT_HOST`
+  - Hostname / IP til MQTT brokeren.
+- `MQTT_PORT`
+  - Hvilken port skal bruges til MQTT brokeren.
+- `MQTT_ACCT`
+  - Brugerkonto på MQTT brokeren vi skal forbinde med.
+- `MQTT_PASS`
+  - Adgangskode til ovenstående brugerkonto.
+
+#### wifi.h
+Indhold:
+```c
+/**
+ * The SSID (name) of the wireless network (router).
+ */
+#define SECRET_SSID "SibirienAP"
+/**
+ * The password for the SSID.
+ */
+#define SECRET_PASS "Siberia51244"
+```
+
+- `SECRET_SSID`
+  - SSID (navn) på access point / routeren.
+- `SECRET_PASS`
+  - Adgangskoden til SSID.
