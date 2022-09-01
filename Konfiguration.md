@@ -2,22 +2,27 @@ Konfigurationen af alle systemer er beskrevet forneden i følgende rækkefølge:
 1. [Generel opsætning](#generel-opsætning)
 2. [MQTT](#mqtt)
 3. [HTTPD](#httpd)
-4. PHP?
-5. [MQTT klient](#mqtt-klient)
-6. [Comet](#comet)
-7. [Infoskærm](#infoskærm)
-8. [LPOS-enhed](#lpos-enhed)
+4. [MQTT klient](#mqtt-klient)
+5. [Comet](#comet)
+6. [Infoskærm](#infoskærm)
+7. [LPOS-enhed](#lpos-enhed)
 
 ## Generel opsætning
 Den generelle opsætning kan findes [her](https://github.com/inuitviking/LPOS-infoscreen).
 Det med største interesse er nok [docker-compose.yml](https://github.com/inuitviking/LPOS-infoscreen/blob/dev/docker-compose.yml) og [.docker/](https://github.com/inuitviking/LPOS-infoscreen/tree/dev/.docker).
 
+Derudover er der også dockerfiler som kan findes [her](https://github.com/inuitviking/docker-images). Dem der er brugt er følgende:
+- [lpos-comet](https://github.com/inuitviking/docker-images/tree/dev/lpos-comet)
+- [lpos-mqtt-client](https://github.com/inuitviking/docker-images/tree/dev/lpos-mqtt-client)
+- [rockymariadb](https://github.com/inuitviking/docker-images/tree/dev/rockymariadb)
+- [rockyphpcli](https://github.com/inuitviking/docker-images/tree/dev/rockyphpcli) (lpos-comet og lpos-mqtt-client bruger den)
+- [rockyphphttpd](https://github.com/inuitviking/docker-images/tree/dev/rockyphphttpd) (den samme som [rockyhttpd](https://github.com/inuitviking/docker-images/tree/dev/rockyhttpd), men med PHP8.0 tilføjet)
+
+
 ## MQTT
-Docker compose delen kan findes [her](https://github.com/inuitviking/LPOS-infoscreen/blob/60e874ed3016f3e10565c9f12ddd02e2363fac99/docker-compose.yml#L2).
-
-Mapper der bliver brugt kan findes [her](https://github.com/inuitviking/LPOS-infoscreen/tree/dev/.docker/mosquitto).
-
-Dét image der bliver brugt er [eclipse-mosquitto:2-openssl](https://hub.docker.com/layers/library/eclipse-mosquitto/2-openssl/images/sha256-4ee2d823259ed813fc3761ac63dcf5a940231017bfb6aa4fa74615f63f1a477f?context=explore).
+- Docker compose delen kan findes [her](https://github.com/inuitviking/LPOS-infoscreen/blob/60e874ed3016f3e10565c9f12ddd02e2363fac99/docker-compose.yml#L2).
+- Mapper der bliver brugt kan findes [her](https://github.com/inuitviking/LPOS-infoscreen/tree/dev/.docker/mosquitto).
+- Dét image der bliver brugt er [eclipse-mosquitto:2-openssl](https://hub.docker.com/layers/library/eclipse-mosquitto/2-openssl/images/sha256-4ee2d823259ed813fc3761ac63dcf5a940231017bfb6aa4fa74615f63f1a477f?context=explore).
 
 ### Docker compose
 Konfiguration i [docker-compose.yml](https://github.com/inuitviking/LPOS-infoscreen/blob/dev/docker-compose.yml#L36) ser således ud (se på github for opdateret konfiguration):
@@ -40,12 +45,12 @@ Konfiguration i [docker-compose.yml](https://github.com/inuitviking/LPOS-infoscr
     network_mode: bridge
 ```
 
-`ports` på nuværende tidspunkt kan godt ændres til kun at have `8883` åbent; port `9883` (ikke standard) skulle bruges til websockets over TLS (`wss://`), og port `1883` var tilgængeligt fra start for at teste. Ingen af portene, på nær `8883`, virker.
+`ports` på nuværende tidspunkt kan ændres til kun at have `8883` åbent; port `9883` (ikke standard) skulle bruges til websockets over TLS (`wss://`), og port `1883` var tilgængeligt fra start for at teste. Ingen af portene, på nær `8883`, virker. Det samme glder `expose`.
 
 ### Konfigurationsfil
 Mosquitto [konfigurationsfilen](https://github.com/inuitviking/LPOS-infoscreen/blob/dev/.docker/mosquitto/config/mosquitto.conf) er standard, med nogle ændringer. Se Github for opdaret version. Beskrivelse af konfigurationfilen kan ses på Mosquittos [officielle dokumentation](https://mosquitto.org/man/mosquitto-conf-5.html).
 
-Følgende er vores konfiguration
+Følgende er vores konfiguration (mosquitto.conf):
 ```conf
 max_inflight_messages 1
 max_queued_bytes 0
@@ -102,9 +107,127 @@ sudo update-ca-certificates
 ```
 
 Se docker-compose filen hvor det skal gemmes.
+
 ## HTTPD
-## PHP?
+- Docker compose delen kan findes [her](https://github.com/inuitviking/LPOS-infoscreen/blob/60e874ed3016f3e10565c9f12ddd02e2363fac99/docker-compose.yml#L18).
+- Mapper der bliver brugt kan findes [her](https://github.com/inuitviking/LPOS-infoscreen/tree/dev/www/html) og [her](https://github.com/inuitviking/LPOS-infoscreen/tree/dev/.docker/httpd).
+- Dét image der blev brugt er [inuitviking/rockyphphttpd:8.0-2.4.51-aarch64](https://hub.docker.com/layers/inuitviking/rockyphphttpd/8.0-2.4.51-aarch64/images/sha256-00a25314a656d6555269f11ef79dd11e4927330f989ff10bd08bc308056da5d7?context=repo).
+
+### Docker compose
+Konfiguration i [docker-compose.yml](https://github.com/inuitviking/LPOS-infoscreen/blob/60e874ed3016f3e10565c9f12ddd02e2363fac99/docker-compose.yml#L18) ser således ud (se på github for opdateret konfiguration):
+```yml
+  httpd:
+    image: inuitviking/rockyphphttpd:8.0-2.4.51-aarch64
+    hostname: httpd
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    expose: [80,443,3306]
+    volumes:
+      - ./.docker/httpd/conf/httpd.conf:/etc/httpd/conf/httpd.conf
+        #      - ./.docker/httpd/conf.d/infoscreen.conf:/etc/httpd/conf.d/infoscreen.conf
+      - ./.docker/httpd/certs:/etc/httpd/certs
+      - ./.docker/httpd/log:/var/log/httpd
+      - ./www:/var/www
+    network_mode: bridge
+```
+Port 3306 var umiddelbart nødvendigt for at kunne snakke med MariaDB.
+
+### Konfigurationsfil
+HTTPD [konfigurationsfilen](https://github.com/inuitviking/LPOS-infoscreen/blob/dev/.docker/httpd/conf/httpd.conf) er standard, med nogle ændringer. Se Github for opdaret version. Beskrivelse af konfigurationfilen kan ses på Apaches [officielle dokumentation](https://httpd.apache.org/docs/current/).
+
+Følgende er vores konfiguration (httpd.conf):
+```apache
+ServerRoot "/etc/httpd"
+Include conf.modules.d/*.conf
+User apache
+Group apache
+ServerAdmin runurth@gmail.com
+ServerName 192.168.94.115
+<Directory />
+    AllowOverride none
+    Require all denied
+</Directory>
+DocumentRoot "/var/www/html"
+<Directory "/var/www">
+    AllowOverride None
+    Require all granted
+</Directory>
+<Directory "/var/www/html">
+    Options Indexes FollowSymLinks
+    AllowOverride None
+    Require all granted
+</Directory>
+<IfModule dir_module>
+    DirectoryIndex index.html
+</IfModule>
+<Files ".ht*">
+    Require all denied
+</Files>
+ErrorLog "logs/error_log"
+LogLevel warn
+<IfModule log_config_module>
+    LogFormat "%h %l %u %t \"%r\" %>s %b \"%{Referer}i\" \"%{User-Agent}i\"" combined
+    LogFormat "%h %l %u %t \"%r\" %>s %b" common
+    <IfModule logio_module>
+      LogFormat "%h %l %u %t \"%r\" %>s %b \"%{Referer}i\" \"%{User-Agent}i\" %I %O" combinedio
+    </IfModule>
+    CustomLog "logs/access_log" combined
+</IfModule>
+<IfModule alias_module>
+    ScriptAlias /cgi-bin/ "/var/www/cgi-bin/"
+</IfModule>
+<Directory "/var/www/cgi-bin">
+    AllowOverride None
+    Options None
+    Require all granted
+</Directory>
+<IfModule mime_module>
+    TypesConfig /etc/mime.types
+    AddType application/x-compress .Z
+    AddType application/x-gzip .gz .tgz
+    AddType text/html .shtml
+    AddOutputFilter INCLUDES .shtml
+</IfModule>
+AddDefaultCharset UTF-8
+<IfModule mime_magic_module>
+    MIMEMagicFile conf/magic
+</IfModule>
+EnableSendfile on
+HostnameLookups off
+FileEtag None
+Header set X-XSS-Protection "1; mode=block"
+RewriteEngine On
+RewriteCond %{THE_REQUEST} !HTTP/1.1$
+RewriteRule .* - [F]
+Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains"
+Header set X-Frame-Options: "sameorigin"
+Header set Content-Secure-Policy "default-src https: 'unsafe-inline' 'unsafe-eval';"
+Header always set Referrer-Policy "same-origin"
+IncludeOptional conf.d/*.conf
+```
+
+Dét der skal ændres til en ny opsætning er `ServerName`.
+
+Derudover er der også en Virtual Host fil som hedder infoscreen.conf. Denne er der mere til test og reference, og er ikke nødvændig. Den kan findes [her](https://github.com/inuitviking/LPOS-infoscreen/blob/dev/.docker/httpd/conf.d/infoscreen.conf), og en forkortet version ses nedenfor:
+```apache
+<VirtualHost *:80>
+   <Directory /var/www>
+      AllowOverride All
+      Options FollowSymLinks
+   </Directory>
+   ServerAdmin webadmin@mac.dk
+   DocumentRoot /var/www/html
+   ServerName infoscreen.local
+   ServerAlias 10.135.16.54
+   CustomLog /var/log/httpd/infoscreen_access.log combined
+   ErrorLog  /var/log/httpd/infoscreen_error.log
+</VirtualHost>
+```
+
 ## MQTT klient
+
 ## Comet
 ## Infoskærm
 ## LPOS-enhed
