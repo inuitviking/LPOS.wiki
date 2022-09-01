@@ -493,3 +493,24 @@ Indhold:
   - SSID (navn) på access point / routeren.
 - `SECRET_PASS`
   - Adgangskoden til SSID.
+
+### Hardware konfiguration
+#### Sketch
+Sketchen er lavet i Fritzing.
+![Fritzing sketch over the arduino setup](https://github.com/inuitviking/LPOS/raw/dev/LPOS-enhed.png)
+
+#### Sketch beskrivelse
+SEN0203 er opsat som beskrevet i [DFRobot's dokumentation](https://wiki.dfrobot.com/Heart_Rate_Sensor_SKU__SEN0203) for analog opsætning. Ignorér koden, da deres library ikke bliver brugt.
+
+SEN0203 har følgende pins:
+- GND
+  - Forbindes til jord
+- VCC
+  - Forbindes til 5V
+- SIG
+  - Forbindes til A1, som er en analog pin.
+
+Derudover har den også en lille slider, hvor man kan skifte om man vil have analog eller digital output. Slideren skal vende mod "A", for analog output.
+
+Switchen er opsat som vist [her](https://roboticsbackend.com/arduino-push-button-tutorial/).
+Derudover har vi også en switch (eller pushbutton). Kun to af benene skal bruges, som vist i sketchen. Det ene skal forbindes til pin 7, som er en digital pin. Den anden skal forbindes til jord.
