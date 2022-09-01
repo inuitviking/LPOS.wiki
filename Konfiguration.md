@@ -18,6 +18,7 @@ Derudover er der også dockerfiler som kan findes [her](https://github.com/inuit
 - [rockyphpcli](https://github.com/inuitviking/docker-images/tree/dev/rockyphpcli) (lpos-comet og lpos-mqtt-client bruger den)
 - [rockyphphttpd](https://github.com/inuitviking/docker-images/tree/dev/rockyphphttpd) (den samme som [rockyhttpd](https://github.com/inuitviking/docker-images/tree/dev/rockyhttpd), men med PHP8.0 tilføjet)
 
+Alle docker images er også på [Docker Hub](https://hub.docker.com/u/inuitviking).
 
 ## MQTT
 - Docker compose delen kan findes [her](https://github.com/inuitviking/LPOS-infoscreen/blob/60e874ed3016f3e10565c9f12ddd02e2363fac99/docker-compose.yml#L2).
@@ -246,7 +247,7 @@ CMD [ "php", "./mqtt-client.php" ]
 ```
 
 ### mqtt-client.php
-[mqtt-client.php](https://github.com/inuitviking/docker-images/blob/dev/lpos-mqtt-client/mqtt-client.php) filen er koden bag servicen, som taler med MQTT brokeren, og bliver kørt i forgrunden. Filen køres i forgrunden, men man kan også køre den i baggrunden vha. BASH's `&` karakter; se [manual pages](https://linux.die.net/man/1/bash) for BASH under setionen "Lists".
+[mqtt-client.php](https://github.com/inuitviking/docker-images/blob/dev/lpos-mqtt-client/mqtt-client.php) scriptet er koden bag servicen, som taler med MQTT brokeren, og bliver kørt i forgrunden. Filen køres i forgrunden, men man kan også køre den i baggrunden vha. BASH's `&` karakter; se [manual pages](https://linux.die.net/man/1/bash) for BASH under setionen "Lists".
 
 Det scriptet gør, er at lytte til MQTT brokeren og er subscribet til `hospital/#`, hvilket betyder den er subscribet til alt under `hospital` rekursivt; se [HiveMQs forklaring på wildcards](https://www.hivemq.com/blog/mqtt-essentials-part-5-mqtt-topics-best-practices/#mqtt-wildcards). Hver gang den får en besked, sætter den det i MariaDB, enten vha at `CREATE` eller `UPDATE`.
 
@@ -307,5 +308,73 @@ $server	= getenv("MQTT_SERVER");
 ```
 
 ## Comet
+- Dockerfilen samt kode kan findes [her](https://github.com/inuitviking/docker-images/tree/dev/lpos-comet).
+
+### Dockerfile
+Dockerfilen kan ses [her](https://github.com/inuitviking/docker-images/blob/dev/lpos-comet/Dockerfile). Denne dockerfil tager brug af rockyphpcli imaget; dets dockerfil kan ses [her](https://github.com/inuitviking/docker-images/blob/dev/rockyphpcli/Dockerfile).
+
+Nedenfor er dockerfilen der bliver brugt. Se ovenstående links for opdateret version.
+```dockerfile
+FROM inuitviking/rockyphpcli:8.1-aarch64
+COPY . /usr/src/comet
+WORKDIR /usr/src/comet
+RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"; \
+    php -r "if (hash_file('sha384', 'composer-setup.php') === '55ce33d7678c5a611085589f1f3ddf8b3c52d662cd01d4ba75c0ee0459970c2200a51f492d557530c71c15d8dba01eae') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); } echo PHP_EOL;"; \
+    php composer-setup.php; \
+    php -r "unlink('composer-setup.php');"
+RUN php composer.phar require gotzmann/comet
+CMD [ "php", "./comet.php", "start" ]
+```
+
+### comet.php
+[comet.php](https://github.com/inuitviking/docker-images/blob/dev/lpos-comet/comet.php) scriptet er koden bag servicen, som taler med databasen, og viser relevant data i JSON format. Denne service blev ikke brugt i projektet som forventet, men blev bibeholdt da den kan bruges i fremtiden til potentiel udvikling af apps til smartwatches og mobiletelefoner.
+
+Scriptet køres i forgrunden.
+
+#### Brugsguide
+##### Docker compose
+Docker sørger for det hele; se dockerfilen. For at køre det i docker, kan der bruges docker compose. Se hvordan det er blevet brugt i projektet [her](https://github.com/inuitviking/LPOS-infoscreen/blob/60e874ed3016f3e10565c9f12ddd02e2363fac99/docker-compose.yml#L60). Du kan også se dens docker-compose konfiguration herunder:
+```yaml
+  comet:
+    image: inuitviking/lpos-comet:0.2.0-aarch64
+    hostname: comet
+    restart: always
+    ports:
+      - "8080:8080"
+    expose: [8080]
+    depends_on:
+      mariadb:
+        condition: service_started
+      mqtt-client:
+        condition: service_started
+    network_mode: bridge
+```
+##### Manuelt
+Der forventes at i hvert fald PHP8.0 er installeret. Scriptet kan ikke køre for sig selv, da det har [gotzmann/comet](https://github.com/gotzmann/comet) som dependency. Denne dependency kan installeres med [composer](https://getcomposer.org/download/):
+```bash
+composer require gotzmann/comet
+```
+
+Derefter kan du starte servicen:
+```bash
+php comet.php start
+```
+
+#### Konfiguration
+Konfiguration sker inde i selve scriptet. Hvis scriptet skal bruges fremover, skal der ske nogle ændringer, så som udvidelse af funktionalitet og konfiguration vha. environment variables.
+
+Konfigurationen sker på følgende variabler (udtræk fra koden):
+```php
+$dbserver	= '10.135.16.54';
+$dbuser		= 'Ahmoo';
+$dbpass		= '?&1Q%R>y[lHp,W6KABZy?%l)v#_^';
+$db			= 'infoscreen';
+
+$app = new Comet\Comet([
+	'host' => '0.0.0.0',
+	'port' => 8080,
+]);
+```
+
 ## Infoskærm
 ## LPOS-enhed
